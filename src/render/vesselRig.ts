@@ -8,6 +8,14 @@ import {
 } from '../core/colorEngine.ts';
 import type { FluidSim } from './fluidSim.ts';
 import type { CameraMode } from './sceneManager.ts';
+import {
+  createBrushedBrassTextures,
+  createCeramicGlazeTextures,
+  createHinokiWoodTextures,
+  createRiverStoneTextures,
+  ensureGeometryUVs,
+  type PbrTextureSet,
+} from './proceduralTextures.ts';
 
 export type VesselSkinId = 'shino' | 'raku' | 'celadon' | 'kintsugi';
 
@@ -105,6 +113,9 @@ export class VesselRig {
   private readonly dispenserMats: THREE.Material[] = [];
   private readonly pigmentColumns = new Map<PigmentKey, THREE.Object3D>();
   private readonly channelParts = new Map<PigmentKey, THREE.Object3D[]>();
+  private readonly ownedTextures: PbrTextureSet[] = [];
+  private readonly sharedBrassTex: PbrTextureSet;
+  private readonly sharedWarmHinokiTex: PbrTextureSet;
 
   private liquidMesh: THREE.Mesh | null = null;
   private liquidWallScaleXZ = 0.895;
@@ -172,6 +183,10 @@ export class VesselRig {
     this.fluidTexture.minFilter = THREE.LinearFilter;
     this.fluidTexture.magFilter = THREE.LinearFilter;
     this.fluidTexture.generateMipmaps = false;
+
+    this.sharedBrassTex = createBrushedBrassTextures();
+    this.sharedWarmHinokiTex = createHinokiWoodTextures(1, 1, 'warm', 128);
+    this.ownedTextures.push(this.sharedBrassTex, this.sharedWarmHinokiTex);
 
     this.root.add(this.bowlRoot);
     this.root.add(this.stirStickRoot);
@@ -243,15 +258,6 @@ export class VesselRig {
 
     this.setVesselSkin('shino');
     this.applyLiquidTransform();
-
-    // Background-preload the remaining 3 unlockable ceramic vessels
-    void Promise.all([
-      this.loadGlb(VESSEL_SKINS.raku.modelUrl).then((g) => this.registerBowl('raku', g)),
-      this.loadGlb(VESSEL_SKINS.celadon.modelUrl).then((g) => this.registerBowl('celadon', g)),
-      this.loadGlb(VESSEL_SKINS.kintsugi.modelUrl).then((g) => this.registerBowl('kintsugi', g)),
-    ]).catch((err) => {
-      console.warn('[VesselRig] Optional bowl preload warning:', err);
-    });
   }
 
   public async setVesselSkin(skin: VesselSkinId): Promise<void> {
@@ -483,6 +489,9 @@ export class VesselRig {
 
   public dispose(): void {
     this.fluidTexture.dispose();
+    for (const tex of this.ownedTextures) {
+      tex.dispose();
+    }
     this.splashMesh.geometry.dispose();
     (this.splashMesh.material as THREE.Material).dispose();
     this.hangDropMesh.geometry.dispose();
@@ -507,28 +516,126 @@ export class VesselRig {
   }
 
   private mountDesk(desk: THREE.Group): void {
+    const deskHinoki = createHinokiWoodTextures(3, 2, 'pale');
+    const riverStone = createRiverStoneTextures();
+    this.ownedTextures.push(deskHinoki, riverStone);
+
+    const hinokiMat = new THREE.MeshStandardMaterial({
+      map: deskHinoki.map,
+      bumpMap: deskHinoki.bumpMap,
+      bumpScale: 0.0018,
+      roughnessMap: deskHinoki.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.0,
+      envMapIntensity: 0.45,
+    });
+
+    const pebbleMat = new THREE.MeshStandardMaterial({
+      map: riverStone.map,
+      bumpMap: riverStone.bumpMap,
+      bumpScale: 0.0032,
+      roughnessMap: riverStone.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.04,
+      envMapIntensity: 0.85,
+    });
+
     desk.traverse((obj) => {
-      if (obj instanceof THREE.Mesh) {
-        obj.receiveShadow = true;
-        // Pebbles cast contact shadows; skip 12k-vert background Hanko box shadow pass for Chromebook FPS
-        const lower = obj.name.toLowerCase();
-        obj.castShadow = lower.includes('pebble');
+      if (!(obj instanceof THREE.Mesh)) return;
+      const lower = obj.name.toLowerCase();
+
+      // Remove the out-of-place ribbed red box ("bottle cap") for serene Kyoto minimalism
+      if (lower.includes('hanko')) {
+        obj.visible = false;
+        return;
+      }
+
+      obj.receiveShadow = true;
+      if (lower.includes('slab')) {
+        ensureGeometryUVs(obj.geometry, 'planarXZ');
+        obj.material = hinokiMat;
+        obj.castShadow = false;
+      } else if (lower.includes('pebble')) {
+        ensureGeometryUVs(obj.geometry, 'spherical');
+        obj.material = pebbleMat;
+        obj.castShadow = true;
       }
     });
     this.root.add(desk);
   }
 
   private registerBowl(skin: VesselSkinId, group: THREE.Group): void {
-    group.traverse((obj) => {
-      if (obj instanceof THREE.Mesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = false;
-        if (skin === 'kintsugi' && obj.name.toLowerCase().includes('vein')) {
-          // Seat Blender gold vein curve flush against the lacquer curvature
-          obj.scale.set(0.984, 0.992, 0.984);
-        }
-      }
+    const glazeTex = createCeramicGlazeTextures(skin);
+    this.ownedTextures.push(glazeTex);
+
+    const glazeMat: THREE.Material =
+      skin === 'celadon' || skin === 'kintsugi'
+        ? new THREE.MeshPhysicalMaterial({
+            map: glazeTex.map,
+            bumpMap: glazeTex.bumpMap,
+            bumpScale: 0.0008,
+            roughnessMap: glazeTex.roughnessMap,
+            roughness: 1.0,
+            metalness: 0.0,
+            clearcoat: skin === 'celadon' ? 0.88 : 1.0,
+            clearcoatRoughness: 0.08,
+            envMapIntensity: 1.15,
+          })
+        : new THREE.MeshStandardMaterial({
+            map: glazeTex.map,
+            bumpMap: glazeTex.bumpMap,
+            bumpScale: skin === 'raku' ? 0.0026 : 0.0014,
+            roughnessMap: glazeTex.roughnessMap,
+            roughness: 1.0,
+            metalness: 0.0,
+            envMapIntensity: skin === 'raku' ? 0.7 : 1.05,
+          });
+
+    const footColor =
+      skin === 'raku' || skin === 'kintsugi'
+        ? '#2e2723'
+        : skin === 'celadon'
+          ? '#c7beb0'
+          : '#8e735c';
+    const footMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(footColor),
+      roughness: 0.9,
+      metalness: 0.0,
+      envMapIntensity: 0.35,
     });
+
+    const goldVeinMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#f0c869'),
+      map: this.sharedBrassTex.map,
+      roughnessMap: this.sharedBrassTex.roughnessMap,
+      roughness: 0.72,
+      metalness: 0.98,
+      envMapIntensity: 1.9,
+    });
+
+    group.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      obj.castShadow = true;
+      obj.receiveShadow = false;
+      ensureGeometryUVs(obj.geometry, 'cylindricalY');
+
+      const lower = obj.name.toLowerCase();
+      if (skin === 'kintsugi' && lower.includes('vein')) {
+        obj.scale.set(0.984, 0.992, 0.984);
+        obj.material = goldVeinMat;
+        return;
+      }
+
+      const origMats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const nextMats = origMats.map((m) => {
+        const name = (m instanceof THREE.Material ? m.name : '').toLowerCase();
+        if (name.includes('foot')) return footMat;
+        if (name.includes('gold')) return goldVeinMat;
+        return glazeMat;
+      });
+      obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0]!;
+    });
+
     group.visible = skin === this.currentSkin;
     this.bowlModels.set(skin, group);
     this.bowlRoot.add(group);
@@ -538,20 +645,112 @@ export class VesselRig {
     const pivot = dispenser.getObjectByName('Dispenser_Rig') ?? dispenser;
     this.dispenserPivot = pivot;
 
+    // 1. Brushed Aged Brass material (end caps + precision tube collars)
+    const brassMat = new THREE.MeshStandardMaterial({
+      map: this.sharedBrassTex.map,
+      bumpMap: this.sharedBrassTex.bumpMap,
+      bumpScale: 0.0014,
+      roughnessMap: this.sharedBrassTex.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.96,
+      envMapIntensity: 1.8,
+    });
+    brassMat.userData.baseOpacity = 1.0;
+
+    // 2. Warm Japanese Hinoki Cypress wood beam
+    const beamMat = new THREE.MeshStandardMaterial({
+      map: this.sharedWarmHinokiTex.map,
+      bumpMap: this.sharedWarmHinokiTex.bumpMap,
+      bumpScale: 0.0018,
+      roughnessMap: this.sharedWarmHinokiTex.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.0,
+      envMapIntensity: 0.55,
+    });
+    beamMat.userData.baseOpacity = 1.0;
+
+    // 3. Hand-cut lacquered bamboo spouts
+    const spoutMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#c8a872'),
+      map: this.sharedWarmHinokiTex.map,
+      roughness: 0.34,
+      metalness: 0.0,
+      envMapIntensity: 0.85,
+    });
+    spoutMat.userData.baseOpacity = 1.0;
+
+    // 4. Physical Borosilicate Lab Glass with crisp Fresnel edge highlight
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#ffffff'),
+      roughness: 0.03,
+      metalness: 0.06,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02,
+      ior: 1.52,
+      reflectivity: 1.0,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false,
+      envMapIntensity: 2.6,
+    });
+    glassMat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `
+        // Crisp glass wall Fresnel rim highlight so borosilicate tubes sparkle cleanly
+        vec3 viewDir = normalize(vViewPosition);
+        float fres = pow(1.0 - abs(dot(normalize(normal), viewDir)), 2.6);
+        gl_FragColor.rgb += vec3(0.55, 0.58, 0.62) * fres;
+        gl_FragColor.a = clamp(gl_FragColor.a + fres * 0.48, 0.0, 0.92);
+        #include <dithering_fragment>
+        `
+      );
+    };
+    glassMat.userData.baseOpacity = 0.26;
+
+    this.dispenserMats.push(brassMat, beamMat, spoutMat, glassMat);
+
+    const keyFromSuffix = (name: string): PigmentKey | null => {
+      const low = name.toLowerCase();
+      if (low.includes('red')) return 'red';
+      if (low.includes('yellow')) return 'yellow';
+      if (low.includes('blue')) return 'blue';
+      if (low.includes('white')) return 'white';
+      if (low.includes('black')) return 'black';
+      return null;
+    };
+
     dispenser.traverse((obj) => {
-      if (obj instanceof THREE.Mesh) {
-        obj.castShadow = false;
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        for (const m of mats) {
-          if (m instanceof THREE.Material) {
-            if (m.name === 'Glass_Cylinder') {
-              m.transparent = true;
-              m.opacity = 0.34;
-              m.depthWrite = false;
-            }
-            m.userData.baseOpacity = m.opacity;
-            this.dispenserMats.push(m);
-          }
+      if (!(obj instanceof THREE.Mesh)) return;
+      obj.castShadow = false;
+      const lower = obj.name.toLowerCase();
+
+      if (lower.includes('brass_cap')) {
+        ensureGeometryUVs(obj.geometry, 'cylindricalX');
+        obj.material = brassMat;
+      } else if (lower.includes('hinoki')) {
+        ensureGeometryUVs(obj.geometry, 'cylindricalX');
+        obj.material = beamMat;
+      } else if (lower.includes('spout')) {
+        ensureGeometryUVs(obj.geometry, 'cylindricalY');
+        obj.material = spoutMat;
+      } else if (lower.includes('glass')) {
+        ensureGeometryUVs(obj.geometry, 'cylindricalY');
+        obj.material = glassMat;
+        obj.renderOrder = 4;
+      } else if (lower.includes('pigmentcol')) {
+        const key = keyFromSuffix(obj.name);
+        if (key) {
+          const [r, g, b] = PIGMENTS[key].rgb;
+          const pigMat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(r / 255, g / 255, b / 255),
+            roughness: 0.16,
+            metalness: 0.0,
+            envMapIntensity: 0.65,
+          });
+          pigMat.userData.baseOpacity = 1.0;
+          obj.material = pigMat;
+          this.dispenserMats.push(pigMat);
         }
       }
     });
@@ -563,6 +762,13 @@ export class VesselRig {
       white: 'White',
       black: 'Black',
     };
+
+    // Add machined brushed-brass top & bottom mounting collars around every glass tube
+    const topCollarGeo = new THREE.CylinderGeometry(0.0126, 0.0126, 0.0045, 24);
+    const botCollarGeo = new THREE.CylinderGeometry(0.0124, 0.0082, 0.006, 24);
+    ensureGeometryUVs(topCollarGeo, 'cylindricalY');
+    ensureGeometryUVs(botCollarGeo, 'cylindricalY');
+
     for (const key of PIGMENT_KEYS) {
       const suf = suffixByKey[key];
       const parts: THREE.Object3D[] = [];
@@ -575,6 +781,16 @@ export class VesselRig {
         this.pigmentColumns.set(key, col);
       }
       if (spout) parts.push(spout);
+
+      const x = NOZZLE_X[key];
+      const topRing = new THREE.Mesh(topCollarGeo, brassMat);
+      topRing.position.set(x, -0.0105, 0);
+      const botRing = new THREE.Mesh(botCollarGeo, brassMat);
+      botRing.position.set(x, -0.047, 0);
+      pivot.add(topRing);
+      pivot.add(botRing);
+      parts.push(topRing, botRing);
+
       this.channelParts.set(key, parts);
     }
 
@@ -606,13 +822,14 @@ export class VesselRig {
     if (!foundMesh) return;
     const mesh: THREE.Mesh = foundMesh;
 
-    const liquidMat = new THREE.MeshPhysicalMaterial({
+    // Color-true MeshBasicMaterial (`toneMapped: false`):
+    // Eliminates double-lighting & ACES/Neutral desaturation so Kubelka-Munk fluid colors
+    // inside the bowl match the top Washi swatch card with 1:1 perceptual accuracy.
+    // All glossy impasto normals, speculars & ripples are shaded directly in FluidSim.
+    const liquidMat = new THREE.MeshBasicMaterial({
       map: this.fluidTexture,
-      roughness: 0.14,
-      metalness: 0.0,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.08,
       transparent: true,
+      toneMapped: false,
     });
 
     // Doc 05 §1.2: Inject damped radial sine wave vertex ripple on drop impact
@@ -641,32 +858,42 @@ export class VesselRig {
     };
 
     mesh.material = liquidMat;
-    mesh.receiveShadow = true;
+    mesh.receiveShadow = false;
     mesh.castShadow = false;
     this.liquidMesh = mesh;
     this.bowlRoot.add(discGroup);
   }
 
   private mountStirStick(stickGroup: THREE.Group): void {
+    const woodMat = new THREE.MeshStandardMaterial({
+      map: this.sharedWarmHinokiTex.map,
+      bumpMap: this.sharedWarmHinokiTex.bumpMap,
+      bumpScale: 0.0014,
+      roughnessMap: this.sharedWarmHinokiTex.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.0,
+      envMapIntensity: 0.55,
+    });
+
     stickGroup.traverse((obj) => {
-      if (obj instanceof THREE.Mesh) {
-        obj.castShadow = true;
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        for (const m of mats) {
-          if (m instanceof THREE.MeshStandardMaterial && m.name === 'Stick_Paint_Tip') {
-            const tipMat = new THREE.MeshPhysicalMaterial({
-              color: m.color.clone(),
-              roughness: 0.14,
-              clearcoat: 0.9,
-              clearcoatRoughness: 0.06,
-            });
-            this.stickTipMat = tipMat;
-            if (!Array.isArray(obj.material)) {
-              obj.material = tipMat;
-            }
-          }
+      if (!(obj instanceof THREE.Mesh)) return;
+      obj.castShadow = true;
+      ensureGeometryUVs(obj.geometry, 'cylindricalY');
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const nextMats = mats.map((m) => {
+        if (m instanceof THREE.MeshStandardMaterial && m.name === 'Stick_Paint_Tip') {
+          const tipMat = new THREE.MeshPhysicalMaterial({
+            color: m.color.clone(),
+            roughness: 0.14,
+            clearcoat: 0.9,
+            clearcoatRoughness: 0.06,
+          });
+          this.stickTipMat = tipMat;
+          return tipMat;
         }
-      }
+        return woodMat;
+      });
+      obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0]!;
     });
 
     // Subtle wet-paint dipped sleeve covering bottom 18% of the hinoki stick (Doc 03 §3)

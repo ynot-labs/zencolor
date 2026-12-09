@@ -1,9 +1,10 @@
 /**
- * Iroha 禅彩 — "One Chapter, One Masterpiece" (一章一画) SVG Woodblock Illustrations
- * + 1.2s Watercolor Bloom Transition + 1080×1350 Washi Viral Share Card Generator (Doc 05 §3 & §5.2).
+ * Iroha 禅彩 — "One Chapter, One Masterpiece" (一章一画)
  *
- * Strictly Japanese Wabi-Sabi aesthetic: sumi ink linework (#24211C), warm washi paper (#F6F1E7),
- * vermilion hanko seal (#C23B2B). ZERO radial sunburst rays.
+ * Uses gallery-grade generated Japanese woodblock/ink-wash illustrations (`./art/chapter_1..3.webp`)
+ * with progressive feathered watercolor reveal masks as each of the 10 chapter levels is cleared,
+ * paired with a live 10-color Washi ribbon of the player's actual hand-mixed pigments.
+ * Also powers the 1.2s Watercolor Bloom transition & 1080×1350 4:5 Viral Share Card exporter.
  */
 
 import { CHAPTERS, getLevelChapterLevels } from '../core/levels.ts';
@@ -11,172 +12,137 @@ import type { DailyRecord, LevelRecord } from '../core/gameState.ts';
 
 const UNPAINTED_FILL = '#efe8da';
 
-function getRegionColors(
-  chapter: 1 | 2 | 3,
-  records: Readonly<Record<string, LevelRecord>>
-): string[] {
-  const levels = getLevelChapterLevels(chapter);
-  return levels.map((lvl) => records[lvl.id]?.mixedHex ?? UNPAINTED_FILL);
-}
+const CHAPTER_ART_URL: Readonly<Record<1 | 2 | 3, string>> = {
+  1: './art/chapter_1.webp',
+  2: './art/chapter_2.webp',
+  3: './art/chapter_3.webp',
+};
+
+/** 10 organic feathered reveal ellipses [cx, cy, rx, ry] in 160×90 (16:9) coordinates per chapter */
+const CHAPTER_REGIONS: Readonly<
+  Record<1 | 2 | 3, readonly (readonly [number, number, number, number])[]>
+> = {
+  1: [
+    [50, 34, 24, 24],
+    [88, 72, 20, 18],
+    [42, 34, 18, 18],
+    [58, 34, 18, 24],
+    [22, 36, 22, 28],
+    [118, 34, 22, 26],
+    [48, 76, 38, 20],
+    [108, 74, 22, 20],
+    [78, 34, 22, 26],
+    [136, 56, 28, 34],
+  ],
+  2: [
+    [118, 74, 34, 22],
+    [36, 24, 28, 22],
+    [36, 70, 28, 22],
+    [138, 44, 28, 28],
+    [82, 16, 46, 20],
+    [18, 46, 24, 22],
+    [22, 62, 26, 20],
+    [88, 56, 40, 22],
+    [68, 74, 28, 20],
+    [102, 26, 32, 24],
+  ],
+  3: [
+    [82, 66, 38, 26],
+    [20, 48, 24, 36],
+    [42, 74, 30, 22],
+    [62, 38, 44, 18],
+    [74, 18, 44, 20],
+    [62, 58, 28, 18],
+    [62, 48, 20, 20],
+    [120, 24, 38, 24],
+    [126, 66, 32, 24],
+    [136, 44, 28, 24],
+  ],
+};
 
 /**
- * Render one of the 3 chapter woodblock illustrations as crisp inline SVG (< 5 KB each),
- * filling each of the 10 regions with the player's actual custom-mixed color.
+ * Render one of the 3 chapter masterpieces with razor-sharp native HTML <img> layers:
+ * - Base layer: full 960×540 artwork rendered as a delicate warm sumi-ink woodblock proof
+ * - Color layer: full 960×540 full-color artwork revealed via smooth feathered CSS radial-gradient masks
+ *   as each of the 10 chapter levels is cleared (zero SVG filter downsampling!).
  */
 export function renderChapterMasterpieceSvg(
   chapter: 1 | 2 | 3,
   records: Readonly<Record<string, LevelRecord>>,
   highlightRegionIndex = -1
 ): string {
-  const c = getRegionColors(chapter, records);
-  const f = (idx: number): string => c[idx] ?? UNPAINTED_FILL;
-  const cls = (idx: number): string =>
-    idx === highlightRegionIndex ? 'mp-region is-blooming' : 'mp-region';
+  const ch = CHAPTERS.find((c) => c.id === chapter) ?? CHAPTERS[0]!;
+  const levels = getLevelChapterLevels(chapter);
+  const artUrl = CHAPTER_ART_URL[chapter];
+  const regions = CHAPTER_REGIONS[chapter];
 
-  if (chapter === 1) {
-    // Chapter 1: Arashiyama Bamboo Tea Room (岚山竹韵茶室)
-    // 0:Shoji Sunlight, 1:Matcha Bowl tea, 2:Autumn Maple, 3:Bamboo Stalks, 4:Garden Pond,
-    // 5:Hanging Scroll, 6:Tatami Border, 7:Tea Caddy, 8:Ceramic Vessel, 9:Cedar Alcove
-    return `
-      <svg class="masterpiece-svg" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arashiyama Bamboo Tea Room">
-        <rect x="0" y="0" width="400" height="240" fill="#f7f2e8"/>
-        <!-- 9: Cedar Alcove backdrop -->
-        <rect class="${cls(9)}" x="14" y="14" width="372" height="156" rx="4" fill="${f(9)}" stroke="#24211C" stroke-width="1.6"/>
-        <!-- 0: Shoji Window Sunlight -->
-        <rect class="${cls(0)}" x="28" y="26" width="142" height="114" fill="${f(0)}" stroke="#24211C" stroke-width="1.5"/>
-        <!-- 4: Garden Pond visible through lower shoji -->
-        <path class="${cls(4)}" d="M28 112 Q98 100 170 116 L170 140 L28 140 Z" fill="${f(4)}" stroke="#24211C" stroke-width="1.2"/>
-        <!-- 3: Bamboo Stalks -->
-        <g class="${cls(3)}" fill="${f(3)}" stroke="#24211C" stroke-width="1.3">
-          <rect x="48" y="26" width="11" height="114"/>
-          <rect x="74" y="26" width="9" height="114"/>
-          <path d="M59 56 Q72 48 82 52 Q70 60 59 56 Z"/>
-          <path d="M83 78 Q98 70 108 74 Q95 82 83 78 Z"/>
-        </g>
-        <!-- 2: Autumn Maple foliage outside shoji -->
-        <g class="${cls(2)}" fill="${f(2)}" stroke="#24211C" stroke-width="1.3">
-          <circle cx="136" cy="54" r="16"/>
-          <circle cx="152" cy="66" r="14"/>
-          <circle cx="124" cy="68" r="13"/>
-        </g>
-        <!-- Shoji Lattice Ink Lines -->
-        <g stroke="#24211C" stroke-width="1.1" opacity="0.72">
-          <line x1="75" y1="26" x2="75" y2="140"/>
-          <line x1="123" y1="26" x2="123" y2="140"/>
-          <line x1="28" y1="64" x2="170" y2="64"/>
-          <line x1="28" y1="102" x2="170" y2="102"/>
-        </g>
-        <!-- 5: Hanging Tokonoma Scroll -->
-        <g class="${cls(5)}">
-          <rect x="218" y="24" width="66" height="98" fill="${f(5)}" stroke="#24211C" stroke-width="1.5"/>
-          <line x1="212" y1="24" x2="290" y2="24" stroke="#24211C" stroke-width="3" stroke-linecap="round"/>
-          <line x1="212" y1="122" x2="290" y2="122" stroke="#24211C" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="251" cy="66" r="17" fill="none" stroke="#24211C" stroke-width="2.2" stroke-dasharray="92 14"/>
-        </g>
-        <!-- 6: Tatami Floor & Border -->
-        <rect class="${cls(6)}" x="14" y="170" width="372" height="56" fill="${f(6)}" stroke="#24211C" stroke-width="1.6"/>
-        <line x1="14" y1="184" x2="386" y2="184" stroke="#24211C" stroke-width="1.3"/>
-        <!-- 7: Tea Caddy (Natsume) -->
-        <g class="${cls(7)}">
-          <rect x="304" y="146" width="40" height="44" rx="12" fill="${f(7)}" stroke="#24211C" stroke-width="1.6"/>
-          <path d="M304 160 H344" stroke="#24211C" stroke-width="1.3"/>
-        </g>
-        <!-- 8: Ceramic Chawan Vessel -->
-        <path class="${cls(8)}" d="M168 156 Q168 206 206 208 L236 208 Q274 206 274 156 Z" fill="${f(8)}" stroke="#24211C" stroke-width="1.7"/>
-        <rect x="196" y="208" width="50" height="6" rx="2" fill="#d9cbb7" stroke="#24211C" stroke-width="1.4"/>
-        <!-- 1: Matcha Tea Surface -->
-        <ellipse class="${cls(1)}" cx="221" cy="156" rx="52" ry="11" fill="${f(1)}" stroke="#24211C" stroke-width="1.5"/>
-      </svg>
-    `;
+  const clearedIndices: number[] = [];
+  levels.forEach((lvl, idx) => {
+    if (records[lvl.id] || idx === highlightRegionIndex) {
+      clearedIndices.push(idx);
+    }
+  });
+  const allCleared = clearedIndices.length >= 10;
+
+  let maskCss = '';
+  if (!allCleared && clearedIndices.length > 0) {
+    const gradients = clearedIndices.map((idx) => {
+      const r = regions[idx] ?? [80, 45, 24, 24];
+      const cxPct = ((r[0] / 160) * 100).toFixed(1);
+      const cyPct = ((r[1] / 90) * 100).toFixed(1);
+      const rxPct = ((r[2] / 160) * 100).toFixed(1);
+      const ryPct = ((r[3] / 90) * 100).toFixed(1);
+      return `radial-gradient(ellipse ${rxPct}% ${ryPct}% at ${cxPct}% ${cyPct}%, #000 45%, transparent 100%)`;
+    });
+    const combined = gradients.join(', ');
+    maskCss = `mask-image:${combined};-webkit-mask-image:${combined};`;
   }
 
-  if (chapter === 2) {
-    // Chapter 2: Edo Wave & Wagasa (江户沧浪和伞)
-    // 0:Edo Wave, 1:Drifting Petals, 2:Wagasa Canopy, 3:Distant Pine, 4:Evening Mist,
-    // 5:Silk Lantern, 6:Sea Foam Crest, 7:Lacquer Bridge, 8:Bamboo Ribs, 9:Distant Fuji
-    return `
-      <svg class="masterpiece-svg" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Edo Wave and Wagasa">
-        <rect x="0" y="0" width="400" height="240" fill="#f7f2e8"/>
-        <!-- 4: Evening Mist Sky -->
-        <rect class="${cls(4)}" x="14" y="14" width="372" height="142" fill="${f(4)}" stroke="#24211C" stroke-width="1.6"/>
-        <!-- 9: Distant Mount Fuji -->
-        <path class="${cls(9)}" d="M226 142 Q266 108 286 64 L304 64 Q324 108 368 142 Z" fill="${f(9)}" stroke="#24211C" stroke-width="1.6"/>
-        <path d="M276 86 L286 64 L304 64 L314 86 Q304 79 295 86 Q286 79 276 86 Z" fill="#fbf8f1" stroke="#24211C" stroke-width="1.2"/>
-        <!-- 3: Distant Pine Shore -->
-        <path class="${cls(3)}" d="M14 134 Q68 112 126 132 Q160 120 206 142 L14 142 Z" fill="${f(3)}" stroke="#24211C" stroke-width="1.4"/>
-        <!-- 0: Edo Indigo Sea -->
-        <path class="${cls(0)}" d="M14 142 L386 142 L386 226 L14 226 Z" fill="${f(0)}" stroke="#24211C" stroke-width="1.6"/>
-        <!-- 6: Great Wave Foam Crest -->
-        <path class="${cls(6)}" d="M14 188 Q74 148 134 176 Q178 140 236 176 Q296 146 386 184 L386 206 Q292 174 236 198 Q174 168 128 198 Q66 176 14 208 Z" fill="${f(6)}" stroke="#24211C" stroke-width="1.5"/>
-        <!-- 7: Vermilion Lacquer Bridge -->
-        <path class="${cls(7)}" d="M188 158 Q284 122 386 158 L386 172 Q284 138 188 172 Z" fill="${f(7)}" stroke="#24211C" stroke-width="1.6"/>
-        <!-- 2: Wagasa Paper Umbrella Canopy -->
-        <path class="${cls(2)}" d="M44 124 Q112 36 198 112 Q122 132 44 124 Z" fill="${f(2)}" stroke="#24211C" stroke-width="1.7"/>
-        <!-- 8: Wagasa Bamboo Ribs & Handle -->
-        <g class="${cls(8)}" stroke="#24211C" stroke-width="1.5" fill="${f(8)}">
-          <path d="M116 74 L76 125 L98 126 Z"/>
-          <path d="M116 74 L132 124 L156 121 Z"/>
-          <line x1="116" y1="74" x2="104" y2="216" stroke="#24211C" stroke-width="3.2" stroke-linecap="round"/>
-        </g>
-        <!-- 5: Silk Hanging Lantern -->
-        <ellipse class="${cls(5)}" cx="334" cy="68" rx="18" ry="26" fill="${f(5)}" stroke="#24211C" stroke-width="1.6"/>
-        <rect x="325" y="40" width="18" height="5" fill="#24211C"/>
-        <rect x="325" y="93" width="18" height="5" fill="#24211C"/>
-        <!-- 1: Drifting Sakura Petals -->
-        <g class="${cls(1)}" fill="${f(1)}" stroke="#24211C" stroke-width="1.1">
-          <ellipse cx="216" cy="46" rx="7" ry="4" transform="rotate(-24 216 46)"/>
-          <ellipse cx="244" cy="66" rx="6" ry="3.5" transform="rotate(18 244 66)"/>
-          <ellipse cx="192" cy="78" rx="6.5" ry="3.8" transform="rotate(-12 192 78)"/>
-          <ellipse cx="258" cy="106" rx="5.5" ry="3.2" transform="rotate(32 258 106)"/>
-        </g>
-      </svg>
-    `;
-  }
+  const swatchRibbon = levels
+    .map((lvl) => {
+      const rec = records[lvl.id];
+      const bg = rec ? rec.mixedHex : UNPAINTED_FILL;
+      const title = rec
+        ? `${lvl.title} · Your ${rec.mixedHex} (${rec.bestScore}%)`
+        : `${lvl.title} · Unmixed`;
+      return `<span class="mp-ribbon-chip${rec ? ' is-painted' : ''}" style="background:${bg}" title="${title}"></span>`;
+    })
+    .join('');
 
-  // Chapter 3: Ryoan-ji Dry Landscape Screen (龙安寺枯山水屏风)
-  // 0:Raked Gravel, 1:Cedar Pillar, 2:Gravel Ripples, 3:Garden Wall, 4:Washi Sky,
-  // 5:Moss Island, 6:Reclining Stone, 7:Pine Canopy, 8:Shadow Rock, 9:Hanko Accent
   return `
-    <svg class="masterpiece-svg" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ryoan-ji Dry Landscape Screen">
-      <rect x="0" y="0" width="400" height="240" fill="#f7f2e8"/>
-      <!-- 4: Ancient Washi Sky -->
-      <rect class="${cls(4)}" x="14" y="14" width="372" height="92" fill="${f(4)}" stroke="#24211C" stroke-width="1.6"/>
-      <!-- 7: Distant Pine Canopy -->
-      <path class="${cls(7)}" d="M52 106 Q74 62 114 70 Q138 46 178 68 Q210 56 238 106 Z" fill="${f(7)}" stroke="#24211C" stroke-width="1.5"/>
-      <!-- 3: Earthen Temple Wall -->
-      <rect class="${cls(3)}" x="14" y="96" width="372" height="34" fill="${f(3)}" stroke="#24211C" stroke-width="1.6"/>
-      <line x1="14" y1="103" x2="386" y2="103" stroke="#24211C" stroke-width="1.3"/>
-      <!-- 0: Raked White Gravel Garden -->
-      <rect class="${cls(0)}" x="14" y="130" width="372" height="96" fill="${f(0)}" stroke="#24211C" stroke-width="1.6"/>
-      <!-- 2: Raked Gravel Ripple Bands -->
-      <g class="${cls(2)}" fill="${f(2)}" stroke="#24211C" stroke-width="1.1">
-        <rect x="16" y="146" width="368" height="10"/>
-        <rect x="16" y="170" width="368" height="10"/>
-        <rect x="16" y="196" width="368" height="10"/>
-      </g>
-      <!-- 5: Moss Islands -->
-      <g class="${cls(5)}" fill="${f(5)}" stroke="#24211C" stroke-width="1.4">
-        <ellipse cx="136" cy="182" rx="48" ry="15"/>
-        <ellipse cx="288" cy="174" rx="38" ry="13"/>
-      </g>
-      <!-- 6: Reclining Zen Stone -->
-      <path class="${cls(6)}" d="M104 182 Q112 142 144 146 Q168 150 174 180 Z" fill="${f(6)}" stroke="#24211C" stroke-width="1.7"/>
-      <!-- 8: Secondary Shadow Rock -->
-      <path class="${cls(8)}" d="M266 175 Q274 146 296 152 Q314 158 314 176 Z" fill="${f(8)}" stroke="#24211C" stroke-width="1.7"/>
-      <!-- 1: Aged Cedar Screen Pillars -->
-      <g class="${cls(1)}" fill="${f(1)}" stroke="#24211C" stroke-width="1.5">
-        <rect x="14" y="14" width="18" height="212"/>
-        <rect x="368" y="14" width="18" height="212"/>
-      </g>
-      <!-- 9: Artist Ink Seal Accent -->
-      <rect class="${cls(9)}" x="328" y="34" width="24" height="24" rx="3" fill="${f(9)}" stroke="#24211C" stroke-width="1.5"/>
-    </svg>
+    <div class="masterpiece-gallery-box">
+      <div class="mp-stage${highlightRegionIndex >= 0 ? ' is-blooming-stage' : ''}">
+        <img
+          class="mp-img mp-img-base"
+          src="${artUrl}"
+          alt="${ch.masterpieceTitle}"
+          loading="lazy"
+          decoding="async"
+        />
+        ${
+          clearedIndices.length > 0
+            ? `<img
+                class="mp-img mp-img-color"
+                src="${artUrl}"
+                alt=""
+                aria-hidden="true"
+                style="${maskCss}"
+                loading="lazy"
+                decoding="async"
+              />`
+            : ''
+        }
+      </div>
+      <div class="mp-ribbon" aria-label="Chapter Mixed Pigments">
+        ${swatchRibbon}
+      </div>
+    </div>
   `;
 }
 
 /**
  * Play Doc 05 §3's 1.2s watercolor bloom modal when advancing after clearing a campaign level,
- * showing the player's actual mixed color blooming into its region of the chapter painting.
+ * revealing the newly painted region of the chapter woodblock illustration.
  */
 export function showWatercolorBloomOverlay(
   host: HTMLElement,
@@ -199,7 +165,7 @@ export function showWatercolorBloomOverlay(
         </div>
         <div class="bloom-caption">
           <span class="bloom-dot" style="background:${mixedHex}"></span>
-          <span>${regionLabel} painted with your ${mixedHex}</span>
+          <span>${regionLabel} tinted with your ${mixedHex}</span>
         </div>
       </div>
     `;
@@ -215,7 +181,7 @@ export function showWatercolorBloomOverlay(
         overlay.remove();
         resolve();
       }, 240);
-    }, 1200);
+    }, 1350);
   });
 }
 
@@ -301,7 +267,6 @@ export async function downloadWashiShareCard(input: ShareCardInput): Promise<voi
     ctx.font = '600 34px Georgia, serif';
     ctx.fillText(`Daily 3-Color · ${daily.dateUtc}`, 96, 268);
 
-    // 3 large swatch cards
     const cardW = 276;
     const cardH = 440;
     const gap = 30;
@@ -331,7 +296,6 @@ export async function downloadWashiShareCard(input: ShareCardInput): Promise<voi
       ctx.fillText(`${hex}  ·  ${sc}%`, cx + 18, cy + 382);
     }
 
-    // Score footer
     ctx.fillStyle = '#24211C';
     ctx.font = '700 96px Georgia, serif';
     ctx.fillText(`${daily.total}`, 96, 940);
@@ -353,22 +317,22 @@ export async function downloadWashiShareCard(input: ShareCardInput): Promise<voi
     ctx.font = '500 24px -apple-system, sans-serif';
     ctx.fillText(`Chapter ${ch.id}: ${ch.title} · ${ch.jpTitle}`, 96, 308);
 
-    // Draw chapter SVG onto canvas via data URI image
-    const svgStr = renderChapterMasterpieceSvg(input.chapter, input.records);
-    const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgStr)}`;
+    // Draw generated high-resolution woodblock artwork onto the share poster
+    const artUrl = CHAPTER_ART_URL[input.chapter];
     await new Promise<void>((res) => {
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.onload = () => {
         ctx.fillStyle = '#FBF8F1';
-        ctx.fillRect(88, 356, 904, 558);
-        ctx.drawImage(img, 104, 372, 872, 524);
+        ctx.fillRect(88, 356, 904, 528);
+        ctx.drawImage(img, 104, 372, 872, 491);
         ctx.strokeStyle = 'rgba(36, 33, 28, 0.16)';
         ctx.lineWidth = 2;
-        ctx.strokeRect(88, 356, 904, 558);
+        ctx.strokeRect(88, 356, 904, 528);
         res();
       };
       img.onerror = () => res();
-      img.src = svgUrl;
+      img.src = artUrl;
     });
 
     // Swatch strip of the 10 chapter colors
@@ -379,14 +343,14 @@ export async function downloadWashiShareCard(input: ShareCardInput): Promise<voi
     levels.forEach((lvl, i) => {
       const hex = input.records[lvl.id]?.mixedHex ?? UNPAINTED_FILL;
       ctx.fillStyle = hex;
-      ctx.fillRect(swStartX + i * (swW + swGap), 958, swW, 78);
+      ctx.fillRect(swStartX + i * (swW + swGap), 936, swW, 78);
       ctx.strokeStyle = 'rgba(36, 33, 28, 0.15)';
-      ctx.strokeRect(swStartX + i * (swW + swGap), 958, swW, 78);
+      ctx.strokeRect(swStartX + i * (swW + swGap), 936, swW, 78);
     });
 
     ctx.fillStyle = '#24211C';
     ctx.font = '600 32px Georgia, serif';
-    ctx.fillText(`Collection Stars: ${input.totalStars} ★`, 96, 1118);
+    ctx.fillText(`Collection Stars: ${input.totalStars} ★`, 96, 1106);
   }
 
   // Watermark bottom

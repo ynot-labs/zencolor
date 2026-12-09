@@ -137,8 +137,7 @@ export class SceneManager {
     this.container = container;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#efe7d8');
-    this.scene.fog = new THREE.Fog('#efe7d8', 0.95, 2.4);
+    this.scene.background = new THREE.Color('#f4eee3');
 
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
@@ -159,10 +158,10 @@ export class SceneManager {
     this.renderer.domElement.style.height = '100%';
     container.appendChild(this.renderer.domElement);
 
-    // Warm studio softbox HDRI (intensity: 0.85 per Doc 03 §4.1)
+    // High-contrast studio softbox HDRI for authentic brushed brass, clear glass & ceramic glaze
     this.envMap = createWarmStudioEnvironment(this.renderer);
     this.scene.environment = this.envMap;
-    this.scene.environmentIntensity = 0.85;
+    this.scene.environmentIntensity = 1.0;
 
     this.setupLights(isSoftwareGpu ? 512 : 1024);
 
@@ -272,12 +271,12 @@ export class SceneManager {
   }
 
   private setupLights(shadowMapSize: number): void {
-    // Soft ambient hemisphere bounce (warm shoji sky / hinoki table)
-    const hemi = new THREE.HemisphereLight('#fffbf3', '#d6c8b4', 0.55);
+    // Controlled hemisphere fill so shadowed recesses stay rich and never wash out grey
+    const hemi = new THREE.HemisphereLight('#fffaf0', '#9c866d', 0.34);
     this.scene.add(hemi);
 
-    // Key Light: Warm sunlight from upper-left 45° with crisp shadow map (Doc 03 §4.1)
-    const keyLight = new THREE.DirectionalLight('#fff7e8', 1.45);
+    // Key Light: Crisp warm Kyoto afternoon sunlight from upper-left 45°
+    const keyLight = new THREE.DirectionalLight('#fff5e4', 1.75);
     keyLight.position.set(-0.65, 0.92, 0.65);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
@@ -292,9 +291,9 @@ export class SceneManager {
     keyLight.shadow.normalBias = 0.008;
     this.scene.add(keyLight);
 
-    // Subtle cool-neutral back rim light to separate ceramic silhouette from washi backdrop
-    const rimLight = new THREE.DirectionalLight('#f8f4ec', 0.42);
-    rimLight.position.set(0.55, 0.5, -0.75);
+    // Crisp warm-white rim light to sculpt ceramic lip, glass tubes & brass caps
+    const rimLight = new THREE.DirectionalLight('#fffdf8', 0.62);
+    rimLight.position.set(0.6, 0.58, -0.78);
     this.scene.add(rimLight);
   }
 

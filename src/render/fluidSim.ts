@@ -197,22 +197,28 @@ void main() {
   vec3 L2 = normalize(vec3(0.55, -0.35, 0.72));
   vec3 V = vec3(0.0, 0.0, 1.0);
 
-  float diff = clamp(dot(N, L1) * 0.28 + 0.78, 0.70, 1.06);
-  float spec1 = pow(max(dot(N, normalize(L1 + V)), 0.0), 56.0) * 0.48;
-  float spec2 = pow(max(dot(N, normalize(L2 + V)), 0.0), 28.0) * 0.14;
+  // Color-true impasto shading: flat liquid center stays ~1.00x exact Kubelka-Munk sRGB
+  // so 100% matched paint matches the top Washi swatch card identically.
+  float nDotL = dot(N, L1);
+  float flatN = dot(vec3(0.0, 0.0, 1.0), L1);
+  float diff = clamp(1.0 + (nDotL - flatN) * 0.42, 0.84, 1.08);
 
-  // Overhead studio softbox curved reflection
-  float softbox = smoothstep(0.26, 0.04, length((p - vec2(-0.15, 0.18)) * vec2(0.85, 1.25))) * 0.16;
+  // Crisp glossy wet-paint speculars only along impasto ridges & meniscus (zero milky haze!)
+  float spec1 = pow(max(dot(N, normalize(L1 + V)), 0.0), 88.0) * 0.36;
+  float spec2 = pow(max(dot(N, normalize(L2 + V)), 0.0), 48.0) * 0.11;
 
-  vec3 wetPaint = paint.rgb * diff + vec3(spec1 + spec2 + softbox);
+  // Tight subtle rim glint in upper-left quadrant instead of broad white wash
+  float glint = smoothstep(0.11, 0.02, length((p - vec2(-0.18, 0.19)) * vec2(0.9, 1.5))) * 0.09;
 
-  // Subtle perimeter rim occlusion
-  float rimShadow = smoothstep(0.496, 0.40, r) * 0.26 + 0.74;
+  vec3 wetPaint = paint.rgb * diff + vec3(spec1 + spec2 + glint);
+
+  // Delicate meniscus occlusion right against the ceramic wall (outer 8% only)
+  float rimShadow = smoothstep(0.496, 0.435, r) * 0.15 + 0.85;
   wetPaint *= rimShadow;
 
   if (uStickActive > 0.5) {
     float dS = length(vUv - uStickPos);
-    wetPaint *= 1.0 - smoothstep(0.055, 0.012, dS) * 0.24;
+    wetPaint *= 1.0 - smoothstep(0.055, 0.012, dS) * 0.22;
   }
 
   vec3 finalCol = mix(ceramic, wetPaint, smoothstep(0.06, 0.34, paint.a));
