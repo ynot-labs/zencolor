@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Procedural ASMR Web Audio Engine
+ * Zen Pigment — Procedural ASMR Web Audio Engine
  *
  * Lossless TypeScript migration from verified `chroma-atelier` (`play-zen.html` / `audioEngine.js`).
  * Zero external MP3 overhead, instant load, Safari/iOS safe unlock, global mute & visibility pause.

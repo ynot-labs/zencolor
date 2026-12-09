@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Frosted Washi Result Sheet & 90%+ 「極」 Hanko Stamp Ceremony
+ * Zen Pigment — Frosted Washi Result Sheet & 90%+ 「極」 Hanko Stamp Ceremony
  * (Doc 01 §3, Doc 04 §1, Doc 05 §1.4).
  *
  * Strictly zero radial sunburst rays, zero ad/RV buttons, zero IAP prompts.

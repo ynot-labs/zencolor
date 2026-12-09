@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Automated CrazyGames Basic Launch QA Verification Suite (Sprint 3)
+ * Zen Pigment — Automated CrazyGames Basic Launch QA Verification Suite (Sprint 3)
  *
  * Verifies:
  * 1. Bundle budget (<= 20 MB CrazyGames mobile limit, <= 10 MB internal target, <= 1500 files)

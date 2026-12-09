@@ -1,4 +1,4 @@
-name: Deploy Iroha ZenColor to GitHub Pages
+name: Deploy Zen Pigment to GitHub Pages
 
 on:
   push:

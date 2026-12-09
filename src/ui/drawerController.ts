@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Atelier Drawer (Chapters + One Chapter One Masterpiece,
+ * Zen Pigment — Atelier Drawer (Chapters + One Chapter One Masterpiece,
  * Daily 3-Color + Share Card, Swatch Book Gallery, Star-Unlocked Ceramic Vessels).
  */
 

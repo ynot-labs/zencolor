@@ -1,9 +1,9 @@
 {
-  "name": "iroha-zencolor",
+  "name": "zen-pigment",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Iroha 禅彩 — Zen Ceramic Color Atelier (Vite + TypeScript + Three.js)",
+  "description": "Zen Pigment — Wabi-Sabi Ceramic Color Mixing Game (Vite + TypeScript + Three.js)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

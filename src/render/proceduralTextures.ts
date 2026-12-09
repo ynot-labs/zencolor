@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Procedural High-Craft PBR Texture & UV Synthesis
+ * Zen Pigment — Procedural High-Craft PBR Texture & UV Synthesis
  *
  * Generates seamless 512×512 BaseColor, Roughness, and Bump maps for all
  * untextured Blender GLB meshes (Hinoki wood, Kyoto river stone, brushed brass,

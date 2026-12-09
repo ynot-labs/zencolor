@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Subtractive Pigment Color Engine (Kubelka-Munk 6-band approximation)
+ * Zen Pigment — Subtractive Pigment Color Engine (Kubelka-Munk 6-band approximation)
  *
  * Lossless TypeScript migration from verified `chroma-atelier/src/colorEngine.js`.
  * Produces realistic subtractive paint mixing (e.g., Blue + Yellow = vibrant Green,

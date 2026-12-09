@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Complete 3-Chapter / 30-Level Campaign + UTC Deterministic Daily 3-Color
+ * Zen Pigment — Complete 3-Chapter / 30-Level Campaign + UTC Deterministic Daily 3-Color
  * + 4 Traditional Ceramic Vessel Skins (Doc 02 §1–§3).
  *
  * Every target color is hydrated directly through `mixPigments()` (Kubelka-Munk 6-band)
@@ -824,7 +824,7 @@ function mulberry32(seed: number): () => number {
  * Generates 3 globally identical Daily Challenge levels for a given UTC date.
  */
 export function getDailyLevels(dateUtc = getUtcDateKey()): readonly LevelConfig[] {
-  const rng = mulberry32(hashSeed(`iroha-daily-${dateUtc}`));
+  const rng = mulberry32(hashSeed(`zen-pigment-daily-${dateUtc}`));
   const poolIndices = DAILY_POOL.map((_, i) => i);
 
   // Deterministic Fisher-Yates shuffle

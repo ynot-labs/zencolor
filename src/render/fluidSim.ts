@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Studio-Grade WebGL2 Acrylic Fluid & Swirl Engine
+ * Zen Pigment — Studio-Grade WebGL2 Acrylic Fluid & Swirl Engine
  *
  * Lossless TypeScript migration from verified `chroma-atelier` (`play-zen.html` / `fluidSim.js`).
  * Renders thick, creamy, glossy acrylic paint pools with dome height normals,

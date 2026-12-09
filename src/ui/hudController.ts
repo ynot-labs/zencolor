@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Washi Gameplay HUD Controller & Lv 1 Silent Onboarding (Doc 01 §3, Doc 05 §4)
+ * Zen Pigment — Washi Gameplay HUD Controller & Lv 1 Silent Onboarding (Doc 01 §3, Doc 05 §4)
  *
  * Strictly English-first localization, zero tutorial popups, zero ad/RV/IAP buttons,
  * desktop keyboard hints (1-5 / Space / F / M) gated solely on `platform.isDesktopKeyboardEnabled()`.
@@ -89,7 +89,7 @@ export class HudController {
             <button id="levelPillBtn" type="button" class="level-pill" aria-label="Open Chapters">
               <span class="hanko-mini" aria-hidden="true">彩</span>
               <span class="level-pill-text">
-                <span class="brand-title">Iroha</span>
+                <span class="brand-title">Zen Pigment</span>
                 <span id="levelSubLabel" class="brand-sub">Lv 1 · Ch 1</span>
               </span>
             </button>

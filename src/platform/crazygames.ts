@@ -64,7 +64,8 @@ declare global {
   }
 }
 
-const STORAGE_PREFIX = 'iroha_zen_v1_';
+const STORAGE_PREFIX = 'zen_pigment_v1_';
+const LEGACY_STORAGE_PREFIX = 'iroha_zen_v1_';
 
 /**
  * CrazyGames SDK v3 Adapter with seamless localhost mock fallback.
@@ -217,18 +218,24 @@ export class CrazyGamesAdapter implements PlatformAdapter {
   }
 
   public loadData(key: string): string | null {
-    const fullKey = `${STORAGE_PREFIX}${key}`;
-    try {
-      const sdkVal = this.sdk?.data?.getItem?.(fullKey);
-      if (typeof sdkVal === 'string') return sdkVal;
-    } catch {
-      // fall through to localStorage
-    }
-    try {
-      return window.localStorage.getItem(fullKey);
-    } catch {
-      return null;
-    }
+    const readKey = (prefix: string): string | null => {
+      const fullKey = `${prefix}${key}`;
+      try {
+        const sdkVal = this.sdk?.data?.getItem?.(fullKey);
+        if (typeof sdkVal === 'string') return sdkVal;
+      } catch {
+        // fall through to localStorage
+      }
+      try {
+        return window.localStorage.getItem(fullKey);
+      } catch {
+        return null;
+      }
+    };
+
+    const current = readKey(STORAGE_PREFIX);
+    if (current !== null) return current;
+    return readKey(LEGACY_STORAGE_PREFIX);
   }
 
   public saveData(key: string, value: string): void {
@@ -287,7 +294,7 @@ export class CrazyGamesAdapter implements PlatformAdapter {
     payload: AnalyticsPayloadMap[K]
   ): void {
     if (import.meta.env.DEV) {
-      console.info(`[Iroha:track] ${eventName}`, payload);
+      console.info(`[ZenPigment:track] ${eventName}`, payload);
     }
   }
 

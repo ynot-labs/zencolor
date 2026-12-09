@@ -1,7 +1,7 @@
-# 《Iroha 禅彩》Implementation Plan (Sprint 0 – Sprint 3)
+# Zen PigmentImplementation Plan (Sprint 0 – Sprint 3)
 
 > Target Milestone: **CrazyGames Basic Launch** (Pure gameplay loop, Mobile ≤ 20 MB ceiling / target 6–8 MB, zero ads/IAP UI).
-> Reference Specs: Google Drive Design Docs `01`–`05` (`Iroha 禅彩 - 游戏开发全套文档`).
+> Reference Specs: Google Drive Design Docs `01`–`05` (`Zen Pigment - 游戏开发全套文档`).
 
 ---
 

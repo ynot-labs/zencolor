@@ -4,3 +4,5 @@ dist/
 *.local
 .vscode/
 .idea/
+store-assets/crazygames/*.mp4
+

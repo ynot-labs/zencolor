@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — "One Chapter, One Masterpiece" (一章一画)
+ * Zen Pigment — "One Chapter, One Masterpiece" (一章一画)
  *
  * Uses gallery-grade generated Japanese woodblock/ink-wash illustrations (`./art/chapter_1..3.webp`)
  * with progressive feathered watercolor reveal masks as each of the 10 chapter levels is cleared,
@@ -239,10 +239,10 @@ export async function downloadWashiShareCard(input: ShareCardInput): Promise<voi
   // Header brand
   ctx.fillStyle = '#24211C';
   ctx.font = '600 48px Georgia, serif';
-  ctx.fillText('Iroha', 96, 138);
+  ctx.fillText('Zen Pigment', 96, 138);
   ctx.fillStyle = '#787064';
   ctx.font = '500 22px -apple-system, sans-serif';
-  ctx.fillText('ZEN CERAMIC COLOR ATELIER · 禅彩', 96, 174);
+  ctx.fillText('WABI-SABI CERAMIC COLOR ATELIER', 96, 174);
 
   // Vermilion Hanko Seal top-right
   const drawSeal = (x: number, y: number, size: number, char: string): void => {
@@ -356,15 +356,15 @@ export async function downloadWashiShareCard(input: ShareCardInput): Promise<voi
   // Watermark bottom
   ctx.fillStyle = '#787064';
   ctx.font = '500 20px -apple-system, sans-serif';
-  ctx.fillText('Hand-mixed with Kubelka-Munk Subtractive Pigments · Iroha 禅彩', 96, H - 88);
+  ctx.fillText('Hand-mixed with Kubelka-Munk Subtractive Pigments · Zen Pigment', 96, H - 88);
 
   const dataUrl = canvas.toDataURL('image/png');
   const link = document.createElement('a');
   link.href = dataUrl;
   link.download =
     input.kind === 'daily'
-      ? `iroha-daily-${input.daily.dateUtc}.png`
-      : `iroha-chapter-${input.chapter}.png`;
+      ? `zen-pigment-daily-${input.daily.dateUtc}.png`
+      : `zen-pigment-chapter-${input.chapter}.png`;
   document.body.appendChild(link);
   link.click();
   link.remove();

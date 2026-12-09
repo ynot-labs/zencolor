@@ -1,5 +1,5 @@
 /**
- * Iroha 禅彩 — Campaign & Daily Game State Machine + Cloud/Local Persistence
+ * Zen Pigment — Campaign & Daily Game State Machine + Cloud/Local Persistence
  *
  * Implements all 8 gameplay mechanics (Doc 02 §2.2), star thresholds (3★ ≥90,
  * 2★ 82–89, 1★ ≥passMin), vessel skin unlocks (0★/12★/30★/55★), Daily 3-Color

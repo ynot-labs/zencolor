@@ -1,4 +1,4 @@
-/* Iroha 禅彩 — Wabi-Sabi Ceramic Atelier UI Stylesheet (Sprint 2 Full Game)
+/* Zen Pigment — Wabi-Sabi Ceramic Atelier UI Stylesheet (Sprint 2 Full Game)
  * Strict compliance:
  * - Washi #F6F1E7 / #E8DFD0, Paper Card #FBF8F1, Sumi Ink #24211C, Vermilion #C23B2B
  * - ZERO radial sunburst / rising sun patterns (never repeating-conic-gradient)
@@ -92,8 +92,9 @@
 .brand-title {
   font-family: var(--font-serif);
   font-size: 14px;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--sumi-ink);
+  white-space: nowrap;
 }
 
 .brand-sub {
@@ -1293,6 +1294,26 @@
  * Responsive Compact Adjustments (CrazyGames 907x510, 821x462, 800x450, 9:16)
  * ========================================================================= */
 @media (max-width: 960px), (max-height: 540px) {
+  .level-pill {
+    padding: 5px 10px 5px 7px;
+    gap: 7px;
+  }
+
+  .hanko-mini {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .brand-title {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+  }
+
   .hud-bottom {
     padding: 7px 10px;
     border-radius: 16px;
@@ -1311,6 +1332,7 @@
   .swatch-card {
     padding: 6px 10px;
     gap: 9px;
+    max-width: min(380px, 46vw);
   }
 
   .swatch-chip {
@@ -1366,6 +1388,16 @@
   .hud-top {
     flex-wrap: wrap;
     row-gap: 6px;
+  }
+
+  .level-pill {
+    padding: 5px 9px 5px 6px;
+    gap: 6px;
+  }
+
+  .brand-title {
+    font-size: 12.5px;
+    letter-spacing: 0.015em;
   }
 
   .swatch-card {
