@@ -29,6 +29,8 @@ jobs:
         run: npm ci
       - name: Build production bundle
         run: npm run build
+      - name: Run CrazyGames Basic Launch QA checks
+        run: npm run qa
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

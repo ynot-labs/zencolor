@@ -305,8 +305,11 @@ export class SceneManager {
     const preset = CAMERA_PRESETS[mode];
 
     // Responsive distance scaling so portrait (9:16) and tight iframe aspect ratios
-    // keep the entire bowl + hinoki dispenser rack comfortably framed without cropping.
-    const portraitBoost = this.aspect < 1.0 ? 1 + (1.0 - this.aspect) * 0.72 : 1.0;
+    // keep the entire bowl + both brushed-brass dispenser end-caps comfortably framed.
+    const portraitBoost =
+      this.aspect < 1.0
+        ? Math.min(2.05, 0.92 / Math.max(this.aspect, 0.42))
+        : 1.0;
     const wideTrim = this.aspect > 1.7 ? 0.96 : 1.0;
     const dist = preset.distance * portraitBoost * wideTrim;
 

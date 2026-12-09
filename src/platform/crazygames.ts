@@ -95,6 +95,8 @@ export class CrazyGamesAdapter implements PlatformAdapter {
     if (this.initialized) return;
     this.initialized = true;
 
+    await this.ensureSdkScriptIfOnCrazyGames();
+
     const cgSdk = window.CrazyGames?.SDK ?? null;
     if (cgSdk) {
       try {
@@ -123,6 +125,29 @@ export class CrazyGamesAdapter implements PlatformAdapter {
     }
 
     this.bindVisibilityListeners();
+  }
+
+  private ensureSdkScriptIfOnCrazyGames(): Promise<void> {
+    if (typeof window === 'undefined' || window.CrazyGames?.SDK) {
+      return Promise.resolve();
+    }
+    const host = window.location.hostname.toLowerCase();
+    const isCrazyHost =
+      host.endsWith('crazygames.com') ||
+      host.endsWith('crazygames.dev') ||
+      host.endsWith('1001juegos.com');
+    if (!isCrazyHost) {
+      return Promise.resolve();
+    }
+
+    return new Promise<void>((resolve) => {
+      const script = document.createElement('script');
+      script.src = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => resolve();
+      document.head.appendChild(script);
+    });
   }
 
   public getDeviceType(): DeviceType {
@@ -240,6 +265,9 @@ export class CrazyGamesAdapter implements PlatformAdapter {
 
   public setMuted(muted: boolean): void {
     this.userMuted = muted;
+    if (!muted && typeof document !== 'undefined') {
+      this.visibilityMuted = document.hidden;
+    }
     this.emitMuteState();
   }
 

@@ -87,6 +87,7 @@ async function bootstrap(): Promise<void> {
   const appRootEl = document.getElementById('app');
   if (!appRootEl) return;
   const appRoot: HTMLElement = appRootEl;
+  appRoot.addEventListener('contextmenu', (e) => e.preventDefault());
 
   const game = new GameStateManager(platform);
   audio.setMuted(platform.isMuted());
@@ -537,6 +538,10 @@ async function bootstrap(): Promise<void> {
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
+    if (e.key === 'm' || e.key === 'M' || e.code === 'KeyM') {
+      platform.setMuted(!platform.isMuted());
+      return;
+    }
     if (e.key === 'Escape' && drawer.isOpen()) {
       drawer.close();
       return;
@@ -560,15 +565,11 @@ async function bootstrap(): Promise<void> {
       }
       return;
     }
-    if (e.key === 'f' || e.key === 'F') {
+    if (e.key === 'f' || e.key === 'F' || e.code === 'KeyF') {
       if (game.getCurrentLevel().type !== 'drop_budget') {
         game.togglePourSpeed();
         syncUi();
       }
-      return;
-    }
-    if (e.key === 'm' || e.key === 'M') {
-      platform.setMuted(!platform.isMuted());
     }
   });
 
@@ -675,9 +676,14 @@ async function bootstrap(): Promise<void> {
       prevStickU = stickU;
       prevStickV = stickV;
 
-      if (dist > 0.0012) {
+      const safeDt = Math.max(dt, 0.004);
+      const speedPerSec = dist / safeDt;
+
+      // Frame-rate independent threshold (velocity-based, identical at 60Hz and 144Hz+)
+      if (speedPerSec > 0.072) {
+        const dtScale = Math.min(2.0, dt * 60);
         game.mixProgress = Math.min(1, game.mixProgress + dist * 0.56 * speedBoost);
-        audio.updateStir(Math.min(1, (dist / Math.max(dt, 0.008)) * 0.45));
+        audio.updateStir(Math.min(1, speedPerSec * 0.45));
 
         const converge =
           game.mixProgress < 0.45
@@ -690,8 +696,8 @@ async function bootstrap(): Promise<void> {
           velY: vy * 1.9,
           strength: Math.min(0.11, dist * 1.7),
           targetRgb: game.mixedRgb,
-          converge: converge * speedBoost,
-          diffuse: game.mixProgress < 0.45 ? 0.04 : 0.12,
+          converge: Math.min(0.45, converge * dtScale * speedBoost),
+          diffuse: Math.min(0.35, (game.mixProgress < 0.45 ? 0.04 : 0.12) * dtScale),
         });
 
         syncUi();

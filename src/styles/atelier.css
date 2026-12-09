@@ -1330,17 +1330,49 @@
   }
 }
 
+@media (max-height: 480px) {
+  .hud-top {
+    top: 6px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .hud-bottom {
+    bottom: 6px;
+    padding: 5px 9px;
+    gap: 7px;
+  }
+
+  .pigment-dish {
+    width: 36px;
+    height: 36px;
+    padding: 4px;
+  }
+
+  .stir-status {
+    bottom: 62px;
+  }
+
+  .result-sheet {
+    bottom: 8px;
+  }
+
+  .result-card {
+    padding: 12px 16px;
+  }
+}
+
 @media (max-width: 640px) {
   .hud-top {
     flex-wrap: wrap;
-    row-gap: 8px;
+    row-gap: 6px;
   }
 
   .swatch-card {
     order: 3;
     max-width: 100%;
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .hud-bottom {
@@ -1348,6 +1380,7 @@
     justify-content: center;
     flex-wrap: wrap;
     row-gap: 6px;
+    padding: 7px 8px;
   }
 
   .dock-divider {

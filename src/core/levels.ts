@@ -346,7 +346,7 @@ const RAW_CAMPAIGN: readonly LevelConfigRaw[] = [
     chapter: 1,
     levelNum: 10,
     title: 'Botanical Blitz',
-    jpTitle: '草木试炼',
+    jpTitle: '草木試練',
     type: 'boss_rush',
     tag: 'Chapter Boss',
     subtitle: '60s rush · Clear 3 rapid shades (+12s each)',
