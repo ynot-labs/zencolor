@@ -1,0 +1,82 @@
+/* Iroha 禅彩 — Japanese Wabi-Sabi Ceramic Design Tokens (Doc 03)
+ * Hard constraint: NEVER use radial sunburst / rising sun ray patterns
+ * (e.g., repeating-conic-gradient). All celebration feedback uses
+ * vermilion hanko seal stamping, ink ripples, or rising gold dust.
+ */
+
+:root {
+  /* Surfaces & Washi Paper */
+  --washi-light: #f6f1e7;
+  --washi-warm: #e8dfd0;
+  --paper-card: #fbf8f1;
+
+  /* Ink & Typography */
+  --sumi-ink: #24211c;
+  --ash-gray: #787064;
+
+  /* Accents */
+  --vermilion-seal: #c23b2b;
+  --matcha-moss: #5f7a52;
+  --kintsugi-gold: #c89f53;
+
+  /* Typography */
+  --font-serif: Georgia, 'Hiragino Mincho ProN', 'Songti SC', 'Noto Serif JP', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+
+  /* Radii & Elevation */
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --shadow-paper: 0 8px 28px rgba(36, 33, 28, 0.08), 0 1px 3px rgba(36, 33, 28, 0.06);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--washi-light) 0%, var(--washi-warm) 100%);
+  color: var(--sumi-ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  touch-action: none;
+}
+
+/* Subtle 4% Washi paper warmth & cross-fiber texture (zero SVG filter cost over WebGL) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 9999;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(36, 33, 28, 0.35) 0px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(36, 33, 28, 0.25) 0px,
+      transparent 1px,
+      transparent 5px
+    );
+}
